@@ -1,0 +1,79 @@
+# tapedeck: docker compose up -d     (optional: --profile soulseek, --profile https)
+x-app: &app
+  image: ${TAPEDECK_IMAGE:-tapedeck:local}
+  build: .
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    - data:/data
+    - ./config:/config:ro
+    - ./import:/import:ro
+
+services:
+  web:
+    <<: *app
+    command: web
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  worker:
+    <<: *app
+    command: worker
+    stop_grace_period: 60s
+    environment:
+      POT_PROVIDER_URL: http://pot-provider:4416
+      SLSKD_URL: ${SLSKD_URL:-}
+      TAPEDECK_TAKE_OVER: ${TAPEDECK_TAKE_OVER:-}   # =1 once, if a dead deployment still holds the lease
+    depends_on:
+      pot-provider:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, time, sys; sys.exit(time.time() - os.path.getmtime('/data/.heartbeat') > 300)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 15m
+
+  # PO tokens keep YouTube's bot checks at bay
+  pot-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:latest
+    restart: unless-stopped
+
+  # optional: FLAC upgrades over Soulseek (set SLSK_USERNAME/SLSK_PASSWORD, SLSKD_URL=http://slskd:5030)
+  slskd:
+    profiles: [soulseek]
+    image: slskd/slskd:latest
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      SLSKD_SLSK_USERNAME: ${SLSK_USERNAME:-}
+      SLSKD_SLSK_PASSWORD: ${SLSK_PASSWORD:-}
+      SLSKD_NO_AUTH: "true"           # only reachable inside the compose network
+      SLSKD_REMOTE_CONFIGURATION: "false"
+      SLSKD_DOWNLOADS_DIR: /data/upgrade/incoming
+      SLSKD_INCOMPLETE_DIR: /data/upgrade/incomplete
+      SLSKD_SHARED_DIR: /data/library
+    volumes:
+      - data:/data
+      - slskd:/app
+
+  # optional: HTTPS with an automatic certificate (set DOMAIN; ports 80 + 443 must be open)
+  caddy:
+    profiles: [https]
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to web:8080
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy:/data
+
+volumes:
+  data:
+  slskd:
+  caddy:

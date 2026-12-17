@@ -1,0 +1,13 @@
+.env
+config/config.toml
+config/cookies.txt
+import/*
+!import/.gitkeep
+data/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/

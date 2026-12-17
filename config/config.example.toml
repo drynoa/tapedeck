@@ -1,0 +1,34 @@
+# Optional fine-tuning. Copy to config/config.toml; anything left out uses the defaults.
+# .env settings (SOURCES, S3_PREFIX, ...) take precedence over this file.
+
+[source]
+index_only_patterns = []        # regexes on playlist titles
+skip_playlists = []             # titles or ids to ignore entirely
+unthemed_folder = "_Other"      # where downloaded index-only tracks would go
+playlist_folder = "_playlists"  # .m3u8 files
+
+[download]
+workers = 2                     # parallel downloads; more = more YouTube bot checks
+cooldown_minutes = 30           # pause after repeated bot checks (doubles, max 4h)
+max_duration_minutes = 20       # skip long videos (full albums, mixes); 0 = no limit
+cookies_file = ""               # optional cookies.txt (path inside /config) for age-restricted videos
+
+[resolve]                       # matching Spotify/CSV tracks to YouTube uploads
+duration_tolerance = 5          # seconds
+max_per_run = 400               # searches per sync (keeps YouTube happy)
+retry_days = 14                 # retry tracks that weren't found
+
+[tag]
+max_per_cycle = 600             # MusicBrainz lookups per sync (1 per second)
+
+[upload]
+delete_mode = "trash"           # trash | delete | keep (removed files go to _trash/<date>/)
+
+[suggest]
+min_tracks = 50                 # playlists at least this big get suggestions
+skip = []                       # catch-all playlist titles to leave out
+max_calls = 1500                # MusicBrainz calls per night
+
+[worker]
+sync_interval_minutes = 60
+nightly_hour = 3

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>tapedeck</title>
+<script>
+  // apply the saved theme before first paint (no flash)
+  (function () { var t = localStorage.getItem("theme") ||
+    (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    document.documentElement.dataset.theme = t; })();
+</script>
+<link rel="stylesheet" href="/static/style.css?v=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='5' cy='12' r='3' fill='%23e0b252'/><rect x='7' y='2' width='2' height='10' fill='%23e0b252'/><rect x='7' y='2' width='7' height='2' fill='%23e0b252'/></svg>">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="login-form" class="login-card">
+    <h1>Music</h1>
+    <label>Username <input name="username" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="btn primary">Log in</button>
+    <p id="login-error" class="error" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <section class="player" aria-label="Player">
+    <div class="np-art">
+      <img id="np-cover" alt="" hidden>
+      <div id="np-art-ph" class="np-art-ph" aria-hidden="true">♪</div>
+    </div>
+    <details id="liner" class="liner" hidden>
+      <summary>Liner notes</summary>
+      <div id="liner-body" class="liner-body" aria-live="polite"></div>
+    </details>
+    <div class="np-meta">
+      <div id="np-title" class="np-title">Nothing playing</div>
+      <div id="np-artist" class="np-artist"></div>
+      <div id="np-album" class="np-album muted"></div>
+      <div class="np-qline"><span id="np-quality" class="np-quality"></span><span id="np-inks" class="np-inks" hidden></span></div>
+    </div>
+    <div class="seek">
+      <span id="t-cur" class="time">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="t-dur" class="time">0:00</span>
+    </div>
+    <div class="buttons">
+      <button id="btn-shuffle" class="icon-btn toggle" title="Shuffle (s)" aria-label="Shuffle" aria-pressed="true">⤮</button>
+      <button id="btn-prev" class="icon-btn" title="Previous (p)" aria-label="Previous">⏮</button>
+      <button id="btn-play" class="icon-btn play" title="Play/pause (space)" aria-label="Play">▶</button>
+      <button id="btn-next" class="icon-btn" title="Next (n)" aria-label="Next">⏭</button>
+      <button id="btn-queue" class="icon-btn" title="Queue" aria-label="Show queue">☰</button>
+    </div>
+    <div class="volume">
+      <span class="muted small" aria-hidden="true">🔈</span>
+      <input id="volume" type="range" min="0" max="100" value="90" aria-label="Volume">
+      <span id="np-format" class="badge" hidden></span>
+    </div>
+    <div class="album-panel">
+      <div class="album-head">
+        <span id="album-label" class="label"></span>
+        <button id="album-play" class="btn small" hidden>Play album</button>
+      </div>
+      <ol id="album-list" class="album-list"></ol>
+    </div>
+  </section>
+
+  <aside class="sidebar" id="library" aria-label="Library">
+    <div class="brand"><svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="12" r="3" fill="currentColor"/><rect x="7" y="2" width="2" height="10" fill="currentColor"/><rect x="7" y="2" width="7" height="2" fill="currentColor"/></svg><span id="brand-name">Music</span></div>
+    <div class="search">
+      <input id="search" type="search" placeholder="Search tracks, artists, albums…" autocomplete="off">
+    </div>
+    <nav>
+      <a href="#/all" class="nav-item" data-nav="all">All tracks <span id="count-all" class="muted"></span></a>
+      <a href="#/storage" class="nav-item" data-nav="storage">Storage</a>
+      <a href="#/sources" class="nav-item" data-nav="sources">Sources</a>
+      <a href="#/status" class="nav-item" data-nav="status">Status</a>
+      <div class="nav-head">My playlists <button id="new-pl" class="icon-btn" title="New playlist" aria-label="New playlist">+</button></div>
+      <div id="nav-user"></div>
+      <div class="nav-head">Playlists</div>
+      <div id="nav-themed"></div>
+      <div class="nav-head">Index only <span class="muted small">(not downloaded)</span></div>
+      <div id="nav-unthemed"></div>
+    </nav>
+    <button id="logout" class="btn ghost small">Log out</button>
+  </aside>
+
+  <div class="content">
+    <div class="topbar">
+      <button id="toggle-lib" class="lib-toggle" aria-controls="library" aria-expanded="true">‹</button>
+      <div class="theme-picker">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="silkscreen">Silkscreen</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="devo">DEVO · De-evolution</option>
+          <option value="eggpunk">Eggpunk</option>
+          <option value="velvet">Velvet Underground</option>
+        </select>
+      </div>
+    </div>
+    <main id="main" class="main" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="menu" class="menu" hidden role="menu"></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<audio id="audio" preload="auto"></audio>
+<script src="/static/app.js?v=1"></script>
+</body>
+</html>
