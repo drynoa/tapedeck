@@ -622,8 +622,9 @@ async function viewSources() {
   // list
   const list = d.sources.length ? d.sources.map(s => h("div", { class: "src-card" },
     h("div", { class: "row-between" },
-      h("div", {}, h("b", {}, srcLabel(s.url)),
-        h("div", { class: "muted small" }, `${fmtNum(s.playlists.length)} playlists · ${fmtNum(s.playlists.reduce((n, p) => n + p.tracks, 0))} tracks`),
+      h("div", {}, h("b", {}, /[?&]list=/.test(s.url) && s.playlists.length === 1
+          ? ["YouTube playlist · ", ext(s.url, s.playlists[0].title)] : srcLabel(s.url)),
+        h("div", { class: "muted small" }, `${fmtNum(s.playlists.length)} playlist${s.playlists.length === 1 ? "" : "s"} · ${fmtNum(s.playlists.reduce((n, p) => n + p.tracks, 0))} tracks`),
         s.error ? h("div", { class: "alert warn small" }, s.error) : null),
       h("div", { class: "row gap" },
         modeSelect(s.mode || "auto", ["auto", "folder", "index_only"], v => call(`/api/sources/${s.id}`, json("PATCH", { mode: v }))),
@@ -1006,7 +1007,7 @@ function renderLiner(id, d) {
 $("#liner").addEventListener("toggle", e => { if (e.target.open && cur()) loadLiner(cur()); });
 
 // ---------------------------------------------------------------- themes
-const BRAND = { silkscreen: "Silkscreen", dark: "Music", light: "Music", devo: "De-evolution", eggpunk: "Egg Radio",
+const BRAND = { silkscreen: "Silkscreen", dark: "tapedeck", light: "tapedeck", devo: "De-evolution", eggpunk: "Egg Radio",
                 velvet: "White Light" };
 function applyTheme(t) {
   if (!BRAND[t]) t = "dark";
