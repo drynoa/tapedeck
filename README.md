@@ -77,7 +77,6 @@ To supply your own lossless copy, put `<video id>.flac` in `<prefix>/.tapedeck/i
 ## Notes
 
 - Run one deployment per bucket. A second one pauses until the first stops sending heartbeats.
-- Downloading from YouTube may be against its terms where you live. Use this for music you have the right to keep.
 
 ## License
 
